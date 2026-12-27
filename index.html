@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paw Haven – Pet Adoption</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF6F0',
+            creamDark: '#F2EBE1',
+            coral: '#E07A5F',
+            coralDark: '#C86248',
+            sage: '#5F7A61',
+            sageLight: '#E8EFE9',
+            mustard: '#F2CC8F',
+            charcoal: '#264653',
+            charcoalLight: '#345D6E'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif']
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(38, 70, 83, 0.12)',
+            lift: '0 20px 40px -12px rgba(38, 70, 83, 0.18)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF6F0;
+      color: #264653;
+    }
+    .blob-shape {
+      border-radius: 42% 58% 65% 35% / 45% 42% 58% 55%;
+    }
+    .pet-card img {
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pet-card:hover img {
+      transform: scale(1.06);
+    }
+    .fade-in {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+<?php wp_head(); ?>
+</head>
+<body class="font-sans antialiased overflow-x-hidden">
+
+  <!-- Sticky Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-charcoal/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <!-- Brand Logo -->
+        <a href="#home" class="flex items-center gap-3 group">
+          <div class="w-11 h-11 rounded-2xl bg-coral text-white flex items-center justify-center shadow-soft group-hover:rotate-6 transition-transform">
+            <i class="fa-solid fa-paw text-xl"></i>
+          </div>
+          <div class="leading-tight">
+            <span class="font-display font-extrabold text-xl tracking-tight text-charcoal block">Paw Haven</span>
+            <span class="text-xs font-medium text-sage tracking-wide uppercase">Pet Adoption</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-charcoal/80">
+          <a href="#home" class="hover:text-coral transition-colors">Home</a>
+          <a href="#catalog" class="hover:text-coral transition-colors">Adoption Catalog</a>
+          <a href="#about" class="hover:text-coral transition-colors">About Us</a>
+          <a href="#how-to-adopt" class="hover:text-coral transition-colors">How to Adopt</a>
+          <a href="#adoption-request" class="hover:text-coral transition-colors">Adoption Request</a>
+          <a href="#contact" class="hover:text-coral transition-colors">Contact</a>
+        </nav>
+
+        <!-- Action Buttons -->
+        <div class="hidden sm:flex items-center gap-3">
+          <button id="openAdminBtn" class="relative inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sageLight text-sage font-semibold text-sm hover:bg-sage hover:text-white transition-colors">
+            <i class="fa-solid fa-clipboard-list"></i>
+            <span>Requests</span>
+            <span id="requestCountBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-coral text-white text-xs font-bold">2</span>
+          </button>
+          <a href="#adoption-request" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-coral text-white font-semibold text-sm shadow-soft hover:bg-coralDark transition-all">
+            <span>Adopt Now</span>
+            <i class="fa-solid fa-heart"></i>
+          </a>
+        </div>
+
+        <!-- Mobile Menu Toggle -->
+        <button id="mobileMenuBtn" class="lg:hidden p-2.5 rounded-xl bg-creamDark text-charcoal hover:bg-mustard/50 transition-colors" aria-label="Toggle Menu">
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Panel -->
+    <div id="mobileMenu" class="hidden lg:hidden bg-white border-b border-charcoal/10 px-4 pt-2 pb-5 space-y-2 shadow-soft">
+      <a href="#home" class="mobile-link block px-4 py-2.5 rounded-xl font-semibold text-charcoal hover:bg-cream">Home</a>
+      <a href="#catalog" class="mobile-link block px-4 py-2.5 rounded-xl font-semibold text-charcoal hover:bg-cream">Adoption Catalog</a>
+      <a href="#about" class="mobile-link block px-4 py-2.5 rounded-xl font-semibold text-charcoal hover:bg-cream">About Us</a>
+      <a href="#how-to-adopt" class="mobile-link block px-4 py-2.5 rounded-xl font-semibold text-charcoal hover:bg-cream">How to Adopt</a>
+      <a href="#adoption-request" class="mobile-link block px-4 py-2.5 rounded-xl font-semibold text-charcoal hover:bg-cream">Adoption Request</a>
+      <a href="#contact" class="mobile-link block px-4 py-2.5 rounded-xl font-semibold text-charcoal hover:bg-cream">Contact</a>
+      <div class="pt-2 flex gap-2">
+        <button id="openAdminBtnMobile" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sageLight text-sage font-semibold text-sm">
+          <i class="fa-solid fa-clipboard-list"></i>
+          <span>Requests (<span id="requestCountBadgeMobile">2</span>)</span>
+        </button>
+        <a href="#adoption-request" class="mobile-link flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-coral text-white font-semibold text-sm">
+          <span>Adopt Now</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="home" class="relative overflow-hidden pt-10 pb-20 lg:pt-16 lg:pb-24">
+    <!-- Decorative colorful background shapes -->
+    <div class="absolute -top-24 -right-24 w-96 h-96 bg-mustard/40 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute top-40 -left-24 w-80 h-80 bg-coral/15 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid lg:grid-cols-12 gap-12 items-center">
+        <!-- Hero Text -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-mustard/45 text-charcoal font-semibold text-xs sm:text-sm">
+            <i class="fa-solid fa-sparkles text-coral"></i>
+            <span>Find your new best friend today</span>
+          </div>
+          <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl leading-[1.1] tracking-tight text-charcoal">
+            Every Paw Deserves a <span class="text-coral relative inline-block">Loving Haven<svg class="absolute -bottom-2 left-0 w-full h-3 text-mustard" viewBox="0 0 200 12" fill="none"><path d="M2 10C55 2 145 2 198 10" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></span>
+          </h1>
+          <p class="text-base sm:text-lg text-charcoal/75 max-w-xl leading-relaxed">
+            Paw Haven connects rescued dogs, cats, and rabbits with caring families. Browse our verified animal profiles, learn their stories, and send your adoption request in minutes.
+          </p>
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="#catalog" class="inline-flex items-center gap-2.5 px-7 py-4 rounded-2xl bg-coral text-white font-bold text-base shadow-soft hover:bg-coralDark hover:-translate-y-0.5 transition-all">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <span>Browse Animals</span>
+            </a>
+            <a href="#how-to-adopt" class="inline-flex items-center gap-2.5 px-7 py-4 rounded-2xl bg-white text-charcoal font-bold text-base border border-charcoal/10 shadow-sm hover:border-sage hover:text-sage transition-all">
+              <span>How to Adopt</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          </div>
+          <!-- Quick Trust Highlights -->
+          <div class="flex flex-wrap items-center gap-6 pt-4 text-sm font-medium text-charcoal/80">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-circle-check text-sage text-base"></i>
+              <span>Vaccinated & Checked</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-circle-check text-sage text-base"></i>
+              <span>Verified Shelter Team</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-circle-check text-sage text-base"></i>
+              <span>Free Post-Adoption Support</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Visual Collage -->
+        <div class="lg:col-span-6 relative">
+          <div class="relative mx-auto max-w-lg">
+            <div class="absolute inset-0 bg-sage/20 blob-shape scale-105 -rotate-6"></div>
+            <div class="relative rounded-[2.5rem] overflow-hidden shadow-lift border-4 border-white aspect-[4/3]">
+              <img
+                src="https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&w=1000&q=80"
+                alt="Happy dog and cat together"
+                class="w-full h-full object-cover"
+                onerror="this.src='https://placehold.co/800x600/F2CC8F/264653?text=Paw+Haven+Friends'"
+              />
+            </div>
+
+            <!-- Floating Badge 1 -->
+            <div class="hidden sm:flex items-center gap-3 absolute -bottom-6 -left-6 bg-white rounded-2xl p-4 shadow-lift border border-charcoal/5">
+              <div class="w-12 h-12 rounded-xl bg-coral/15 text-coral flex items-center justify-center text-xl">
+                <i class="fa-solid fa-heart"></i>
+              </div>
+              <div>
+                <p class="font-display font-extrabold text-xl text-charcoal leading-none">240+</p>
+                <p class="text-xs font-semibold text-charcoal/60 mt-1">Happy Adoptions</p>
+              </div>
+            </div>
+
+            <!-- Floating Badge 2 -->
+            <div class="hidden sm:flex items-center gap-3 absolute -top-5 -right-5 bg-white rounded-2xl px-4 py-3 shadow-lift border border-charcoal/5">
+              <div class="w-10 h-10 rounded-full bg-mustard flex items-center justify-center text-charcoal">
+                <i class="fa-solid fa-star"></i>
+              </div>
+              <div>
+                <p class="font-bold text-sm text-charcoal leading-none">4.9 / 5 Rating</p>
+                <p class="text-xs text-charcoal/60 mt-0.5">From adoptive families</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Adoption Catalog Section -->
+  <section id="catalog" class="py-20 bg-white rounded-t-[2.5rem] lg:rounded-t-[3.5rem] shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Section Header -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <span class="inline-block px-3.5 py-1 rounded-full bg-sageLight text-sage font-bold text-xs uppercase tracking-wider mb-3">
+            Adoption Catalog
+          </span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-charcoal">Meet Our Wonderful Pets</h2>
+          <p class="text-charcoal/70 mt-2 max-w-xl">
+            Filter by category to find your ideal companion. Click any card to view their complete profile, medical status, and personality notes.
+          </p>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="filterContainer" class="flex flex-wrap gap-2">
+          <button data-filter="All" class="filter-btn active px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-charcoal text-white shadow-soft">All</button>
+          <button data-filter="Dogs" class="filter-btn px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-cream text-charcoal hover:bg-mustard/50">Dogs</button>
+          <button data-filter="Cats" class="filter-btn px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-cream text-charcoal hover:bg-mustard/50">Cats</button>
+          <button data-filter="Rabbits" class="filter-btn px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-cream text-charcoal hover:bg-mustard/50">Rabbits</button>
+          <button data-filter="Adopted" class="filter-btn px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-cream text-charcoal hover:bg-mustard/50">Adopted</button>
+        </div>
+      </div>
+
+      <!-- Pet Cards Grid -->
+      <div id="petGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-7">
+        <!-- Populated dynamically via JavaScript -->
+      </div>
+    </div>
+  </section>
+
+  <!-- About Us & Stats Section -->
+  <section id="about" class="py-20 bg-cream">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-5">
+          <div class="relative rounded-[2.5rem] overflow-hidden shadow-lift border-4 border-white aspect-[4/5] max-h-[480px] mx-auto">
+            <img
+              src="https://images.unsplash.com/photo-1601758228041-f3b2795255f1?auto=format&fit=crop&w=900&q=80"
+              alt="Volunteer caring for shelter dog"
+              class="w-full h-full object-cover"
+              onerror="this.src='https://placehold.co/700x850/5F7A61/FFFFFF?text=Our+Mission'"
+            />
+            <div class="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-sm rounded-2xl p-4 shadow-soft">
+              <p class="font-display font-bold text-charcoal text-sm">"Every rescued animal gets medical care, patience, and a second chance."</p>
+              <p class="text-xs font-semibold text-coral mt-1">— The Paw Haven Care Team</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-6">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-mustard/50 text-charcoal font-bold text-xs uppercase tracking-wider">
+            About Us
+          </span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-charcoal leading-tight">
+            A Safe Shelter Built on Compassion & Community
+          </h2>
+          <p class="text-charcoal/75 text-base leading-relaxed">
+            Founded by animal lovers and student volunteers, Paw Haven provides temporary shelter, veterinary check-ups, and loving socialization for abandoned dogs, cats, and small pets. Our mission is simple: match every animal with a responsible, forever home.
+          </p>
+
+          <!-- Colorful Stats Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-2">
+            <div class="bg-white rounded-2xl p-5 shadow-soft border-b-4 border-coral">
+              <p class="font-display font-extrabold text-3xl text-coral">240+</p>
+              <p class="text-sm font-semibold text-charcoal/70 mt-1">Pets Adopted</p>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-soft border-b-4 border-sage">
+              <p class="font-display font-extrabold text-3xl text-sage">35</p>
+              <p class="text-sm font-semibold text-charcoal/70 mt-1">Active Volunteers</p>
+            </div>
+            <div class="col-span-2 sm:col-span-1 bg-white rounded-2xl p-5 shadow-soft border-b-4 border-mustard">
+              <p class="font-display font-extrabold text-3xl text-charcoal">100%</p>
+              <p class="text-sm font-semibold text-charcoal/70 mt-1">Vet Checked</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How to Adopt Section -->
+  <section id="how-to-adopt" class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-14">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-coral/15 text-coral font-bold text-xs uppercase tracking-wider mb-3">
+          How to Adopt
+        </span>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-charcoal">3 Simple Steps to Bring Them Home</h2>
+        <p class="text-charcoal/70 mt-3">
+          Our transparent adoption process ensures every pet finds a safe, happy, and well-prepared family.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-7">
+        <!-- Step 1 -->
+        <div class="relative bg-cream rounded-3xl p-8 border border-charcoal/5 hover:shadow-soft transition-shadow">
+          <div class="w-14 h-14 rounded-2xl bg-coral text-white font-display font-extrabold text-2xl flex items-center justify-center shadow-soft mb-6">
+            1
+          </div>
+          <h3 class="font-display font-bold text-xl text-charcoal mb-2">Explore the Catalog</h3>
+          <p class="text-charcoal/70 text-sm leading-relaxed">
+            Browse our dogs, cats, and rabbits. Check their age, breed, temperament, and vaccination details to find your perfect match.
+          </p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="relative bg-cream rounded-3xl p-8 border border-charcoal/5 hover:shadow-soft transition-shadow">
+          <div class="w-14 h-14 rounded-2xl bg-sage text-white font-display font-extrabold text-2xl flex items-center justify-center shadow-soft mb-6">
+            2
+          </div>
+          <h3 class="font-display font-bold text-xl text-charcoal mb-2">Submit a Request</h3>
+          <p class="text-charcoal/70 text-sm leading-relaxed">
+            Fill out our quick adoption request form with your contact details, living situation, and why you'd love to adopt your chosen pet.
+          </p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="relative bg-cream rounded-3xl p-8 border border-charcoal/5 hover:shadow-soft transition-shadow">
+          <div class="w-14 h-14 rounded-2xl bg-mustard text-charcoal font-display font-extrabold text-2xl flex items-center justify-center shadow-soft mb-6">
+            3
+          </div>
+          <h3 class="font-display font-bold text-xl text-charcoal mb-2">Meet & Welcome Home</h3>
+          <p class="text-charcoal/70 text-sm leading-relaxed">
+            Visit the shelter to meet your companion, finalize the adoption paperwork, and receive your free starter care guide!
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Adoption Request Form Section -->
+  <section id="adoption-request" class="py-20 bg-charcoal text-white relative overflow-hidden">
+    <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-coral/20 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -top-20 -right-20 w-80 h-80 bg-sage/30 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="bg-white text-charcoal rounded-[2.5rem] p-7 sm:p-12 shadow-lift">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-coral/15 text-coral font-bold text-xs uppercase tracking-wider mb-3">
+            Adoption Request
+          </span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-charcoal">Apply to Adopt a Pet</h2>
+          <p class="text-charcoal/70 mt-2">
+            Tell us a little about yourself and your home. Our team reviews every application within 24 hours.
+          </p>
+        </div>
+
+        <!-- Styled Confirmation Banner -->
+        <div id="adoptionSuccess" class="hidden mb-8 rounded-2xl bg-sageLight border border-sage/30 p-5 flex items-start gap-4 fade-in">
+          <div class="w-10 h-10 rounded-xl bg-sage text-white flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-check text-lg"></i>
+          </div>
+          <div class="flex-1">
+            <h4 class="font-display font-bold text-sage text-lg">Application Received!</h4>
+            <p class="text-charcoal/80 text-sm mt-1">
+              Thank you for applying to adopt <strong id="successPetName">your new friend</strong>. Your request has been saved and can be reviewed anytime in the <strong>Requests</strong> drawer.
+            </p>
+          </div>
+        </div>
+
+        <!-- Interactive Form -->
+        <form id="adoptionForm" class="space-y-6">
+          <div class="grid sm:grid-cols-2 gap-5">
+            <div>
+              <label for="fullName" class="block text-sm font-bold text-charcoal mb-2">Full Name *</label>
+              <input id="fullName" name="fullName" type="text" required placeholder="e.g. Amine Benali"
+                class="w-full px-4 py-3.5 rounded-xl bg-cream border border-charcoal/15 focus:outline-none focus:ring-2 focus:ring-coral focus:border-coral transition-all" />
+            </div>
+            <div>
+              <label for="email" class="block text-sm font-bold text-charcoal mb-2">Email Address *</label>
+              <input id="email" name="email" type="email" required placeholder="e.g. amine@example.com"
+                class="w-full px-4 py-3.5 rounded-xl bg-cream border border-charcoal/15 focus:outline-none focus:ring-2 focus:ring-coral focus:border-coral transition-all" />
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-5">
+            <div>
+              <label for="phone" class="block text-sm font-bold text-charcoal mb-2">Phone Number *</label>
+              <input id="phone" name="phone" type="tel" required placeholder="e.g. +213 555 123 456"
+                class="w-full px-4 py-3.5 rounded-xl bg-cream border border-charcoal/15 focus:outline-none focus:ring-2 focus:ring-coral focus:border-coral transition-all" />
+            </div>
+            <div>
+              <label for="desiredPet" class="block text-sm font-bold text-charcoal mb-2">Desired Pet *</label>
+              <select id="desiredPet" name="desiredPet" required
+                class="w-full px-4 py-3.5 rounded-xl bg-cream border border-charcoal/15 focus:outline-none focus:ring-2 focus:ring-coral focus:border-coral transition-all">
+                <option value="">Choose an available pet...</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-5">
+            <div>
+              <label for="housingType" class="block text-sm font-bold text-charcoal mb-2">Housing Type *</label>
+              <select id="housingType" name="housingType" required
+                class="w-full px-4 py-3.5 rounded-xl bg-cream border border-charcoal/15 focus:outline-none focus:ring-2 focus:ring-coral focus:border-coral transition-all">
+                <option value="Apartment">Apartment</option>
+                <option value="House with Yard">House with Yard</option>
+                <option value="House without Yard">House without Yard</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-charcoal mb-2">Do you already have pets? *</label>
+              <div class="grid grid-cols-2 gap-3">
+                <label class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-cream border border-charcoal/15 cursor-pointer hover:border-coral font-semibold text-sm">
+                  <input type="radio" name="hasPets" value="Yes" class="accent-coral" />
+                  <span>Yes</span>
+                </label>
+                <label class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-cream border border-charcoal/15 cursor-pointer hover:border-coral font-semibold text-sm">
+                  <input type="radio" name="hasPets" value="No" checked class="accent-coral" />
+                  <span>No</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label for="message" class="block text-sm font-bold text-charcoal mb-2">Why would you like to adopt? *</label>
+            <textarea id="message" name="message" rows="4" required placeholder="Tell us about your daily routine and the loving home you can offer..."
+              class="w-full px-4 py-3.5 rounded-xl bg-cream border border-charcoal/15 focus:outline-none focus:ring-2 focus:ring-coral focus:border-coral transition-all resize-none"></textarea>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+            <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl bg-coral text-white font-bold text-base shadow-soft hover:bg-coralDark transition-all">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>Submit Adoption Request</span>
+            </button>
+            <button type="button" id="openAdminInlineBtn" class="text-sm font-semibold text-sage hover:text-charcoal underline underline-offset-4">
+              View Submitted Requests (Admin Preview)
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="py-20 bg-cream">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-10">
+        <!-- Info Column -->
+        <div class="lg:col-span-5 space-y-6">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-sageLight text-sage font-bold text-xs uppercase tracking-wider">
+            Contact Us
+          </span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-charcoal">Visit Our Shelter</h2>
+          <p class="text-charcoal/70 leading-relaxed">
+            Have questions about volunteering, donations, or a specific animal? Stop by during opening hours or send us a quick message.
+          </p>
+
+          <div class="space-y-4 pt-2">
+            <div class="flex items-start gap-4 bg-white p-4 rounded-2xl shadow-sm">
+              <div class="w-11 h-11 rounded-xl bg-coral/15 text-coral flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-location-dot"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-charcoal">Address</h4>
+                <p class="text-sm text-charcoal/70">128 Green Meadow Avenue, Algiers</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-4 bg-white p-4 rounded-2xl shadow-sm">
+              <div class="w-11 h-11 rounded-xl bg-sageLight text-sage flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-clock"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-charcoal">Opening Hours</h4>
+                <p class="text-sm text-charcoal/70">Sun – Thu: 09:00 AM – 06:00 PM<br/>Sat: 10:00 AM – 04:00 PM (Fri: Closed)</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-4 bg-white p-4 rounded-2xl shadow-sm">
+              <div class="w-11 h-11 rounded-xl bg-mustard/50 text-charcoal flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-envelope"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-charcoal">Email & Phone</h4>
+                <p class="text-sm text-charcoal/70">hello@pawhaven.org • +213 21 00 45 89</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Contact Form -->
+        <div class="lg:col-span-7">
+          <div class="bg-white rounded-[2rem] p-7 sm:p-10 shadow-soft h-full">
+            <h3 class="font-display font-bold text-2xl text-charcoal mb-6">Send a Quick Message</h3>
+            <div id="contactSuccess" class="hidden mb-6 rounded-xl bg-sageLight border border-sage/30 p-4 text-sage text-sm font-semibold">
+              <i class="fa-solid fa-circle-check mr-2"></i>Message sent! Our volunteers will get back to you soon.
+            </div>
+            <form id="contactForm" class="space-y-4">
+              <div class="grid sm:grid-cols-2 gap-4">
+                <input type="text" required placeholder="Your Name"
+                  class="w-full px-4 py-3.5 rounded-xl bg-cream border border-charcoal/15 focus:outline-none focus:ring-2 focus:ring-sage" />
+                <input type="email" required placeholder="Your Email"
+                  class="w-full px-4 py-3.5 rounded-xl bg-cream border border-charcoal/15 focus:outline-none focus:ring-2 focus:ring-sage" />
+              </div>
+              <input type="text" required placeholder="Subject"
+                class="w-full px-4 py-3.5 rounded-xl bg-cream border border-charcoal/15 focus:outline-none focus:ring-2 focus:ring-sage" />
+              <textarea rows="4" required placeholder="Write your message here..."
+                class="w-full px-4 py-3.5 rounded-xl bg-cream border border-charcoal/15 focus:outline-none focus:ring-2 focus:ring-sage resize-none"></textarea>
+              <button type="submit" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-sage text-white font-bold shadow-soft hover:bg-charcoal transition-colors">
+                <i class="fa-solid fa-envelope-open-text"></i>
+                <span>Send Message</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-charcoal text-white/80 py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-coral text-white flex items-center justify-center">
+          <i class="fa-solid fa-paw"></i>
+        </div>
+        <span class="font-display font-bold text-white text-lg">Paw Haven – Pet Adoption</span>
+      </div>
+      <p class="text-sm text-white/60 text-center">© 2026 Paw Haven Shelter. Built as a modern CMS project showcase.</p>
+      <div class="flex items-center gap-3 text-lg">
+        <a href="#home" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-coral flex items-center justify-center transition-colors" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#home" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-coral flex items-center justify-center transition-colors" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Animal Profile Detail Modal -->
+  <div id="petModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal/60 backdrop-blur-sm">
+    <div class="bg-white rounded-[2rem] max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-lift fade-in">
+      <div class="grid md:grid-cols-2">
+        <div class="relative min-h-[260px] md:min-h-full bg-cream">
+          <img id="modalImage" src="" alt="Animal photo" class="w-full h-full object-cover" />
+          <span id="modalStatusBadge" class="absolute top-4 left-4 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide shadow-sm"></span>
+        </div>
+        <div class="p-6 sm:p-8 flex flex-col justify-between space-y-6">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p id="modalCategory" class="text-xs font-bold uppercase tracking-wider text-coral"></p>
+                <h3 id="modalName" class="font-display font-extrabold text-3xl text-charcoal"></h3>
+                <p id="modalBreed" class="text-sm font-medium text-charcoal/65"></p>
+              </div>
+              <button id="closePetModal" class="w-10 h-10 rounded-xl bg-cream hover:bg-coral hover:text-white flex items-center justify-center transition-colors shrink-0" aria-label="Close">
+                <i class="fa-solid fa-xmark text-lg"></i>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+              <div class="bg-cream rounded-xl p-3">
+                <p class="text-[11px] font-bold uppercase text-charcoal/50">Age</p>
+                <p id="modalAge" class="font-bold text-sm text-charcoal mt-0.5"></p>
+              </div>
+              <div class="bg-cream rounded-xl p-3">
+                <p class="text-[11px] font-bold uppercase text-charcoal/50">Sex</p>
+                <p id="modalSex" class="font-bold text-sm text-charcoal mt-0.5"></p>
+              </div>
+              <div class="bg-cream rounded-xl p-3">
+                <p class="text-[11px] font-bold uppercase text-charcoal/50">Size</p>
+                <p id="modalSize" class="font-bold text-sm text-charcoal mt-0.5"></p>
+              </div>
+            </div>
+
+            <div>
+              <h4 class="font-bold text-sm text-charcoal mb-1.5">About</h4>
+              <p id="modalDescription" class="text-sm text-charcoal/75 leading-relaxed"></p>
+            </div>
+
+            <div class="space-y-2 pt-1">
+              <h4 class="font-bold text-sm text-charcoal">Health & Care</h4>
+              <div id="modalHealthBadges" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <button id="modalAdoptBtn" class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-coral text-white font-bold shadow-soft hover:bg-coralDark transition-all">
+            <i class="fa-solid fa-heart"></i>
+            <span>Adopt Me</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Preview: Submitted Requests Drawer -->
+  <div id="adminDrawer" class="fixed inset-0 z-50 hidden justify-end bg-charcoal/50 backdrop-blur-sm">
+    <div class="bg-cream w-full max-w-md h-full shadow-lift flex flex-col fade-in">
+      <div class="bg-charcoal text-white p-6 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-mustard">Admin Preview</span>
+          <h3 class="font-display font-bold text-xl">Submitted Requests</h3>
+        </div>
+        <button id="closeAdminDrawer" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-coral flex items-center justify-center transition-colors" aria-label="Close">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div id="requestsList" class="flex-1 overflow-y-auto p-5 space-y-4">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Curated Pet Data with reliable Unsplash photography
+    const pets = [
+      {
+        id: 'luna',
+        name: 'Luna',
+        category: 'Dogs',
+        breed: 'Golden Retriever',
+        age: '6 months',
+        sex: 'Female',
+        size: 'Medium',
+        status: 'Available',
+        vaccinated: true,
+        neutered: false,
+        image: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=800&q=80',
+        fallback: 'https://placehold.co/600x450/F2CC8F/264653?text=Luna+-+Golden+Retriever',
+        description: 'Luna is a joyful, curious puppy who loves gentle walks, squeaky toys, and meeting new friends. Ideal for an active family ready to teach her basic tricks.'
+      },
+      {
+        id: 'milo',
+        name: 'Milo',
+        category: 'Cats',
+        breed: 'European Shorthair',
+        age: '2 years',
+        sex: 'Male',
+        size: 'Small',
+        status: 'Available',
+        vaccinated: true,
+        neutered: true,
+        image: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=800&q=80',
+        fallback: 'https://placehold.co/600x450/E8EFE9/5F7A61?text=Milo+-+Cat',
+        description: 'Milo is a calm, affectionate gentleman who adores sunny windowsills and evening cuddles. He settles easily into quiet apartments.'
+      },
+      {
+        id: 'oscar',
+        name: 'Oscar',
+        category: 'Dogs',
+        breed: 'German Shepherd',
+        age: '3 years',
+        sex: 'Male',
+        size: 'Large',
+        status: 'Available',
+        vaccinated: true,
+        neutered: true,
+        image: 'https://images.unsplash.com/photo-1589941013453-ec89f33b5e95?auto=format&fit=crop&w=800&q=80',
+        fallback: 'https://placehold.co/600x450/E07A5F/FFFFFF?text=Oscar+-+German+Shepherd',
+        description: 'Loyal, intelligent, and wonderfully obedient. Oscar enjoys outdoor adventures and would thrive in a home with a yard or regular daily runs.'
+      },
+      {
+        id: 'nala',
+        name: 'Nala',
+        category: 'Cats',
+        breed: 'Siamese',
+        age: '1 year',
+        sex: 'Female',
+        size: 'Small',
+        status: 'Available',
+        vaccinated: true,
+        neutered: true,
+        image: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=800&q=80',
+        fallback: 'https://placehold.co/600x450/F2CC8F/264653?text=Nala+-+Siamese+Cat',
+        description: 'Playful and people-oriented, Nala will greet you at the door every day. She loves interactive feather toys and cozy blankets.'
+      },
+      {
+        id: 'plume',
+        name: 'Plume',
+        category: 'Rabbits',
+        breed: 'Holland Lop',
+        age: '8 months',
+        sex: 'Female',
+        size: 'Small',
+        status: 'Available',
+        vaccinated: true,
+        neutered: false,
+        image: 'https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?auto=format&fit=crop&w=800&q=80',
+        fallback: 'https://placehold.co/600x450/E8EFE9/264653?text=Plume+-+Rabbit',
+        description: 'Plume is a gentle dwarf rabbit who loves fresh herbs and hopping around safe indoor playpens. Easy to handle for caring families.'
+      },
+      {
+        id: 'rocky',
+        name: 'Rocky',
+        category: 'Dogs',
+        breed: 'Beagle',
+        age: '4 years',
+        sex: 'Male',
+        size: 'Medium',
+        status: 'Adopted',
+        vaccinated: true,
+        neutered: true,
+        image: 'https://images.unsplash.com/photo-1505628346881-b72b27e84530?auto=format&fit=crop&w=800&q=80',
+        fallback: 'https://placehold.co/600x450/264653/FFFFFF?text=Rocky+-+Adopted',
+        description: 'Cheerful and friendly Rocky recently found his forever home! He now spends his days chasing tennis balls in a sunny garden.'
+      }
+    ];
+
+    // Mock initial submissions for the Admin Preview drawer
+    const submissions = [
+      {
+        fullName: 'Sara Mansouri',
+        email: 'sara.m@example.com',
+        phone: '+213 551 20 84 19',
+        petName: 'Milo',
+        housingType: 'Apartment',
+        hasPets: 'No',
+        message: 'I work from home and would love a calm companion like Milo to keep me company.',
+        date: 'Today, 09:40 AM'
+      },
+      {
+        fullName: 'Karim Hadj',
+        email: 'karim.h@example.com',
+        phone: '+213 662 44 10 02',
+        petName: 'Luna',
+        housingType: 'House with Yard',
+        hasPets: 'Yes',
+        message: 'We have a big fenced yard and two kids who adore playful dogs.',
+        date: 'Yesterday, 04:15 PM'
+      }
+    ];
+
+    const petGrid = document.getElementById('petGrid');
+    const desiredPetSelect = document.getElementById('desiredPet');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+
+    // Populate Pet Select Dropdown (Available pets only)
+    function populatePetSelect() {
+      desiredPetSelect.innerHTML = '<option value="">Choose an available pet...</option>';
+      pets.filter(p => p.status === 'Available').forEach(pet => {
+        const option = document.createElement('option');
+        option.value = pet.name;
+        option.textContent = `${pet.name} (${pet.breed} – ${pet.age})`;
+        desiredPetSelect.appendChild(option);
+      });
+    }
+
+    // Render Pet Cards
+    function renderPets(filter = 'All') {
+      const filtered = pets.filter(pet => {
+        if (filter === 'All') return true;
+        if (filter === 'Adopted') return pet.status === 'Adopted';
+        return pet.category === filter;
+      });
+
+      if (filtered.length === 0) {
+        petGrid.innerHTML = `
+          <div class="col-span-full text-center py-12 bg-cream rounded-3xl">
+            <i class="fa-solid fa-paw text-3xl text-coral mb-3"></i>
+            <p class="font-bold text-charcoal">No pets found in this category yet.</p>
+          </div>`;
+        return;
+      }
+
+      petGrid.innerHTML = filtered.map(pet => {
+        const isAdopted = pet.status === 'Adopted';
+        const statusClass = isAdopted
+          ? 'bg-charcoal text-white'
+          : 'bg-sage text-white';
+
+        return `
+          <article class="pet-card group bg-cream rounded-[2rem] overflow-hidden border border-charcoal/5 shadow-sm hover:shadow-lift transition-all flex flex-col fade-in">
+            <div class="relative aspect-[4/3] overflow-hidden bg-creamDark cursor-pointer" onclick="openPetModal('${pet.id}')">
+              <img src="${pet.image}" alt="${pet.name} - ${pet.breed}" onerror="this.src='${pet.fallback}'" class="w-full h-full object-cover" />
+              <span class="absolute top-4 left-4 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide shadow-sm ${statusClass}">
+                ${pet.status}
+              </span>
+              <span class="absolute top-4 right-4 px-3 py-1 rounded-full bg-white/90 text-charcoal text-xs font-bold">
+                ${pet.category}
+              </span>
+            </div>
+
+            <div class="p-6 flex flex-col flex-1 justify-between space-y-5">
+              <div>
+                <div class="flex items-baseline justify-between gap-2">
+                  <h3 class="font-display font-extrabold text-2xl text-charcoal cursor-pointer hover:text-coral transition-colors" onclick="openPetModal('${pet.id}')">${pet.name}</h3>
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-mustard/50 text-charcoal">${pet.age}</span>
+                </div>
+                <p class="text-sm font-medium text-charcoal/65 mt-1">${pet.breed} • ${pet.sex}</p>
+              </div>
+
+              <div class="flex gap-2.5">
+                <button onclick="openPetModal('${pet.id}')" class="flex-1 px-4 py-2.5 rounded-xl bg-white text-charcoal font-bold text-sm border border-charcoal/10 hover:border-sage hover:text-sage transition-colors">
+                  View Profile
+                </button>
+                ${isAdopted
+                  ? `<button disabled class="px-4 py-2.5 rounded-xl bg-charcoal/15 text-charcoal/50 font-bold text-sm cursor-not-allowed">Adopted</button>`
+                  : `<button onclick="prefillAdoption('${pet.name}')" class="px-4 py-2.5 rounded-xl bg-coral text-white font-bold text-sm hover:bg-coralDark transition-colors">Adopt Me</button>`
+                }
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Filter Buttons Logic
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach(b => {
+          b.classList.remove('active', 'bg-charcoal', 'text-white', 'shadow-soft');
+          b.classList.add('bg-cream', 'text-charcoal');
+        });
+        btn.classList.add('active', 'bg-charcoal', 'text-white', 'shadow-soft');
+        btn.classList.remove('bg-cream', 'text-charcoal');
+        renderPets(btn.dataset.filter);
+      });
+    });
+
+    // Pet Detail Modal Logic
+    const petModal = document.getElementById('petModal');
+    const modalAdoptBtn = document.getElementById('modalAdoptBtn');
+
+    window.openPetModal = function(petId) {
+      const pet = pets.find(p => p.id === petId);
+      if (!pet) return;
+
+      document.getElementById('modalImage').src = pet.image;
+      document.getElementById('modalImage').onerror = function() { this.src = pet.fallback; };
+      document.getElementById('modalCategory').textContent = pet.category;
+      document.getElementById('modalName').textContent = pet.name;
+      document.getElementById('modalBreed').textContent = pet.breed;
+      document.getElementById('modalAge').textContent = pet.age;
+      document.getElementById('modalSex').textContent = pet.sex;
+      document.getElementById('modalSize').textContent = pet.size;
+      document.getElementById('modalDescription').textContent = pet.description;
+
+      const statusBadge = document.getElementById('modalStatusBadge');
+      statusBadge.textContent = pet.status;
+      statusBadge.className = `absolute top-4 left-4 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide shadow-sm ${
+        pet.status === 'Adopted' ? 'bg-charcoal text-white' : 'bg-sage text-white'
+      }`;
+
+      const healthContainer = document.getElementById('modalHealthBadges');
+      healthContainer.innerHTML = `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${pet.vaccinated ? 'bg-sageLight text-sage' : 'bg-cream text-charcoal/60'}">
+          <i class="fa-solid ${pet.vaccinated ? 'fa-syringe' : 'fa-clock'}"></i>
+          ${pet.vaccinated ? 'Vaccinated' : 'Vaccination Pending'}
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${pet.neutered ? 'bg-sageLight text-sage' : 'bg-mustard/40 text-charcoal'}">
+          <i class="fa-solid ${pet.neutered ? 'fa-shield-heart' : 'fa-circle-info'}"></i>
+          ${pet.neutered ? 'Neutered / Spayed' : 'Not Yet Neutered'}
+        </span>
+      `;
+
+      if (pet.status === 'Adopted') {
+        modalAdoptBtn.disabled = true;
+        modalAdoptBtn.className = 'w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-charcoal/20 text-charcoal/60 font-bold cursor-not-allowed';
+        modalAdoptBtn.innerHTML = '<i class="fa-solid fa-house-heart"></i><span>Already Adopted</span>';
+        modalAdoptBtn.onclick = null;
+      } else {
+        modalAdoptBtn.disabled = false;
+        modalAdoptBtn.className = 'w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-coral text-white font-bold shadow-soft hover:bg-coralDark transition-all';
+        modalAdoptBtn.innerHTML = `<i class="fa-solid fa-heart"></i><span>Adopt ${pet.name}</span>`;
+        modalAdoptBtn.onclick = () => {
+          closePetModal();
+          prefillAdoption(pet.name);
+        };
+      }
+
+      petModal.classList.remove('hidden');
+      petModal.classList.add('flex');
+    };
+
+    function closePetModal() {
+      petModal.classList.add('hidden');
+      petModal.classList.remove('flex');
+    }
+
+    document.getElementById('closePetModal').addEventListener('click', closePetModal);
+    petModal.addEventListener('click', (e) => { if (e.target === petModal) closePetModal(); });
+
+    // Pre-fill Adoption Form & Smooth Scroll
+    window.prefillAdoption = function(petName) {
+      desiredPetSelect.value = petName;
+      document.getElementById('adoption-request').scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('fullName').focus({ preventScroll: true });
+    };
+
+    // Admin Drawer Rendering
+    const adminDrawer = document.getElementById('adminDrawer');
+    const requestsList = document.getElementById('requestsList');
+
+    function renderSubmissions() {
+      document.getElementById('requestCountBadge').textContent = submissions.length;
+      document.getElementById('requestCountBadgeMobile').textContent = submissions.length;
+
+      requestsList.innerHTML = submissions.map((req, idx) => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-charcoal/5 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h4 class="font-bold text-charcoal">${req.fullName}</h4>
+              <p class="text-xs text-charcoal/60">${req.email} • ${req.phone}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-coral/15 text-coral text-xs font-bold shrink-0">${req.petName}</span>
+          </div>
+          <div class="flex flex-wrap gap-2 text-[11px] font-semibold text-charcoal/70 pt-1">
+            <span class="px-2 py-0.5 rounded bg-cream">${req.housingType}</span>
+            <span class="px-2 py-0.5 rounded bg-cream">Other pets: ${req.hasPets}</span>
+          </div>
+          <p class="text-xs text-charcoal/80 leading-relaxed pt-1">"${req.message}"</p>
+          <p class="text-[10px] font-semibold text-sage uppercase pt-1">${req.date}</p>
+        </div>
+      `).join('');
+    }
+
+    function openAdminDrawer() {
+      renderSubmissions();
+      adminDrawer.classList.remove('hidden');
+      adminDrawer.classList.add('flex');
+    }
+
+    function closeAdminDrawer() {
+      adminDrawer.classList.add('hidden');
+      adminDrawer.classList.remove('flex');
+    }
+
+    document.getElementById('openAdminBtn').addEventListener('click', openAdminDrawer);
+    document.getElementById('openAdminBtnMobile').addEventListener('click', () => {
+      document.getElementById('mobileMenu').classList.add('hidden');
+      openAdminDrawer();
+    });
+    document.getElementById('openAdminInlineBtn').addEventListener('click', openAdminDrawer);
+    document.getElementById('closeAdminDrawer').addEventListener('click', closeAdminDrawer);
+    adminDrawer.addEventListener('click', (e) => { if (e.target === adminDrawer) closeAdminDrawer(); });
+
+    // Handle Adoption Request Form Submission
+    const adoptionForm = document.getElementById('adoptionForm');
+    const adoptionSuccess = document.getElementById('adoptionSuccess');
+
+    adoptionForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const formData = new FormData(adoptionForm);
+      const petName = formData.get('desiredPet') || 'a pet';
+
+      submissions.unshift({
+        fullName: formData.get('fullName'),
+        email: formData.get('email'),
+        phone: formData.get('phone'),
+        petName: petName,
+        housingType: formData.get('housingType'),
+        hasPets: formData.get('hasPets'),
+        message: formData.get('message'),
+        date: 'Just now'
+      });
+
+      document.getElementById('successPetName').textContent = petName;
+      adoptionSuccess.classList.remove('hidden');
+      adoptionForm.reset();
+      renderSubmissions();
+      adoptionSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    // Handle Contact Form Submission
+    const contactForm = document.getElementById('contactForm');
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('contactSuccess').classList.remove('hidden');
+      contactForm.reset();
+    });
+
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // Initial Render
+    populatePetSelect();
+    renderPets('All');
+    renderSubmissions();
+  </script>
+<?php wp_footer(); ?>
+</body>
+</html>
